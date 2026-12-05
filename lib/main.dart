@@ -29,7 +29,7 @@ void main() async {
       0,
       captureMidnightStepBaseline,
       startAt: nextMidnight,
-      exact: true,
+      exact: false,
       wakeup: true,
       rescheduleOnReboot: true,
     );
