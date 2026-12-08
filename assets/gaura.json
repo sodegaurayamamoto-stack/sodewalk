@@ -929,6 +929,450 @@
       "character": "ガウラ",
       "action": "ブレザー",
       "image": "0155_gaura_blazer.png"
+    },
+    {
+      "id": "0156",
+      "character": "ガウラ",
+      "action": "忍者",
+      "image": "0156_gaura_ninja.png"
+    },
+    {
+      "id": "0157",
+      "character": "ガウラ",
+      "action": "侍",
+      "image": "0157_gaura_samurai.png"
+    },
+    {
+      "id": "0158",
+      "character": "ガウラ",
+      "action": "殿様",
+      "image": "0158_gaura_tonosama.png"
+    },
+    {
+      "id": "0159",
+      "character": "ガウラ",
+      "action": "将軍",
+      "image": "0159_gaura_shogun.png"
+    },
+    {
+      "id": "0160",
+      "character": "ガウラ",
+      "action": "武将",
+      "image": "0160_gaura_busho.png"
+    },
+    {
+      "id": "0161",
+      "character": "ガウラ",
+      "action": "王様",
+      "image": "0161_gaura_king.png"
+    },
+    {
+      "id": "0162",
+      "character": "ガウラ",
+      "action": "王子",
+      "image": "0162_gaura_prince.png"
+    },
+    {
+      "id": "0163",
+      "character": "ガウラ",
+      "action": "探偵",
+      "image": "0163_gaura_detective.png"
+    },
+    {
+      "id": "0164",
+      "character": "ガウラ",
+      "action": "海賊",
+      "image": "0164_gaura_pirate.png"
+    },
+    {
+      "id": "0165",
+      "character": "ガウラ",
+      "action": "パイロット",
+      "image": "0165_gaura_pilot.png"
+    },
+    {
+      "id": "0166",
+      "character": "ガウラ",
+      "action": "発明家",
+      "image": "0166_gaura_inventor.png"
+    },
+    {
+      "id": "0167",
+      "character": "ガウラ",
+      "action": "博士",
+      "image": "0167_gaura_professor.png"
+    },
+    {
+      "id": "0168",
+      "character": "ガウラ",
+      "action": "鏡餅",
+      "image": "0168_gaura_kagamimochi.png"
+    },
+    {
+      "id": "0169",
+      "character": "ガウラ",
+      "action": "門松",
+      "image": "0169_gaura_kadomatsu.png"
+    },
+    {
+      "id": "0170",
+      "character": "ガウラ",
+      "action": "豆まき",
+      "image": "0170_gaura_mamemaki.png"
+    },
+    {
+      "id": "0171",
+      "character": "ガウラ",
+      "action": "恵方巻き",
+      "image": "0171_gaura_ehomaki.png"
+    },
+    {
+      "id": "0172",
+      "character": "ガウラ",
+      "action": "バレンタイン",
+      "image": "0172_gaura_valentine.png"
+    },
+    {
+      "id": "0173",
+      "character": "ガウラ",
+      "action": "雛人形",
+      "image": "0173_gaura_hinaningyo.png"
+    },
+    {
+      "id": "0174",
+      "character": "ガウラ",
+      "action": "ホワイトデー",
+      "image": "0174_gaura_whiteday.png"
+    },
+    {
+      "id": "0175",
+      "character": "ガウラ",
+      "action": "お花見",
+      "image": "0175_gaura_hanami.png"
+    },
+    {
+      "id": "0176",
+      "character": "ガウラ",
+      "action": "こいのぼり",
+      "image": "0176_gaura_koinobori.png"
+    },
+    {
+      "id": "0177",
+      "character": "ガウラ",
+      "action": "五月人形",
+      "image": "0177_gaura_gogatsu_ningyo.png"
+    },
+    {
+      "id": "0178",
+      "character": "ガウラ",
+      "action": "柏餅",
+      "image": "0178_gaura_kashiwamochi.png"
+    },
+    {
+      "id": "0179",
+      "character": "ガウラ",
+      "action": "カーネーション赤",
+      "image": "0179_gaura_carnation_red.png"
+    },
+    {
+      "id": "0180",
+      "character": "ガウラ",
+      "action": "カーネーション白",
+      "image": "0180_gaura_carnation_white.png"
+    },
+    {
+      "id": "0181",
+      "character": "ガウラ",
+      "action": "七夕",
+      "image": "0181_gaura_tanabata.png"
+    },
+    {
+      "id": "0182",
+      "character": "ガウラ",
+      "action": "法被",
+      "image": "0182_gaura_happi.png"
+    },
+    {
+      "id": "0183",
+      "character": "ガウラ",
+      "action": "浴衣",
+      "image": "0183_gaura_yukata.png"
+    },
+    {
+      "id": "0184",
+      "character": "ガウラ",
+      "action": "金魚すくい",
+      "image": "0184_gaura_goldfish_scooping.png"
+    },
+    {
+      "id": "0185",
+      "character": "ガウラ",
+      "action": "焼きそば",
+      "image": "0185_gaura_yakisoba.png"
+    },
+    {
+      "id": "0186",
+      "character": "ガウラ",
+      "action": "わたあめ",
+      "image": "0186_gaura_cottoncandy.png"
+    },
+    {
+      "id": "0187",
+      "character": "ガウラ",
+      "action": "たこ焼き",
+      "image": "0187_gaura_takoyaki.png"
+    },
+    {
+      "id": "0188",
+      "character": "ガウラ",
+      "action": "お好み焼き",
+      "image": "0188_gaura_okonomiyaki.png"
+    },
+    {
+      "id": "0189",
+      "character": "ガウラ",
+      "action": "りんご飴",
+      "image": "0189_gaura_candy_apple.png"
+    },
+    {
+      "id": "0190",
+      "character": "ガウラ",
+      "action": "かき氷",
+      "image": "0190_gaura_shaved_ice.png"
+    },
+    {
+      "id": "0191",
+      "character": "ガウラ",
+      "action": "お盆",
+      "image": "0191_gaura_obon.png"
+    },
+    {
+      "id": "0192",
+      "character": "ガウラ",
+      "action": "花火",
+      "image": "0192_gaura_fireworks.png"
+    },
+    {
+      "id": "0193",
+      "character": "ガウラ",
+      "action": "お月見だんご",
+      "image": "0193_gaura_tsukimi_dango.png"
+    },
+    {
+      "id": "0194",
+      "character": "ガウラ",
+      "action": "吸血鬼",
+      "image": "0194_gaura_vampire.png"
+    },
+    {
+      "id": "0195",
+      "character": "ガウラ",
+      "action": "ミイラ",
+      "image": "0195_gaura_mummy.png"
+    },
+    {
+      "id": "0196",
+      "character": "ガウラ",
+      "action": "フランケンシュタイン",
+      "image": "0196_gaura_frankenstein.png"
+    },
+    {
+      "id": "0197",
+      "character": "ガウラ",
+      "action": "ジャックオーランタン",
+      "image": "0197_gaura_jack_o_lantern.png"
+    },
+    {
+      "id": "0198",
+      "character": "ガウラ",
+      "action": "運動会",
+      "image": "0198_gaura_sports_day.png"
+    },
+    {
+      "id": "0199",
+      "character": "ガウラ",
+      "action": "七五三",
+      "image": "0199_gaura_shichigosan.png"
+    },
+    {
+      "id": "0200",
+      "character": "ガウラ",
+      "action": "紅葉狩り",
+      "image": "0200_gaura_momijigari.png"
+    },
+    {
+      "id": "0201",
+      "character": "ガウラ",
+      "action": "サンタクロース",
+      "image": "0201_gaura_santa.png"
+    },
+    {
+      "id": "0202",
+      "character": "ガウラ",
+      "action": "トナカイ",
+      "image": "0202_gaura_reindeer.png"
+    },
+    {
+      "id": "0203",
+      "character": "ガウラ",
+      "action": "雪だるま",
+      "image": "0203_gaura_snowman.png"
+    },
+    {
+      "id": "0204",
+      "character": "ガウラ",
+      "action": "年越しそば",
+      "image": "0204_gaura_toshikoshi_soba.png"
+    },
+    {
+      "id": "0205",
+      "character": "ガウラ",
+      "action": "除夜の鐘",
+      "image": "0205_gaura_joya_no_kane.png"
+    },
+    {
+      "id": "0206",
+      "character": "ガウラ",
+      "action": "勇者",
+      "image": "0206_gaura_hero.png"
+    },
+    {
+      "id": "0207",
+      "character": "ガウラ",
+      "action": "剣士",
+      "image": "0207_gaura_swordsman.png"
+    },
+    {
+      "id": "0208",
+      "character": "ガウラ",
+      "action": "魔法使い",
+      "image": "0208_gaura_wizard.png"
+    },
+    {
+      "id": "0209",
+      "character": "ガウラ",
+      "action": "アーチャー",
+      "image": "0209_gaura_archer.png"
+    },
+    {
+      "id": "0210",
+      "character": "ガウラ",
+      "action": "ランサー",
+      "image": "0210_gaura_lancer.png"
+    },
+    {
+      "id": "0211",
+      "character": "ガウラ",
+      "action": "武闘家",
+      "image": "0211_gaura_martial_artist.png"
+    },
+    {
+      "id": "0212",
+      "character": "ガウラ",
+      "action": "桃太郎",
+      "image": "0212_gaura_momotaro.png"
+    },
+    {
+      "id": "0213",
+      "character": "ガウラ",
+      "action": "犬",
+      "image": "0213_gaura_dog.png"
+    },
+    {
+      "id": "0214",
+      "character": "ガウラ",
+      "action": "猿",
+      "image": "0214_gaura_monkey.png"
+    },
+    {
+      "id": "0215",
+      "character": "ガウラ",
+      "action": "キジ",
+      "image": "0215_gaura_pheasant.png"
+    },
+    {
+      "id": "0216",
+      "character": "ガウラ",
+      "action": "鬼",
+      "image": "0216_gaura_oni.png"
+    },
+    {
+      "id": "0217",
+      "character": "ガウラ",
+      "action": "金太郎",
+      "image": "0217_gaura_kintaro.png"
+    },
+    {
+      "id": "0218",
+      "character": "ガウラ",
+      "action": "くま",
+      "image": "0218_gaura_bear.png"
+    },
+    {
+      "id": "0219",
+      "character": "ガウラ",
+      "action": "浦島太郎",
+      "image": "0219_gaura_urashima.png"
+    },
+    {
+      "id": "0220",
+      "character": "ガウラ",
+      "action": "一寸法師",
+      "image": "0220_gaura_issunboshi.png"
+    },
+    {
+      "id": "0221",
+      "character": "ガウラ",
+      "action": "赤ずきん",
+      "image": "0221_gaura_red_riding_hood.png"
+    },
+    {
+      "id": "0222",
+      "character": "ガウラ",
+      "action": "ピーターパン",
+      "image": "0222_gaura_peterpan.png"
+    },
+    {
+      "id": "0223",
+      "character": "ガウラ",
+      "action": "怪盗",
+      "image": "0223_gaura_phantom_thief.png"
+    },
+    {
+      "id": "0224",
+      "character": "ガウラ",
+      "action": "ガンマン",
+      "image": "0224_gaura_gunman.png"
+    },
+    {
+      "id": "0225",
+      "character": "ガウラ",
+      "action": "カウボーイ",
+      "image": "0225_gaura_cowboy.png"
+    },
+    {
+      "id": "0226",
+      "character": "ガウラ",
+      "action": "ネイティブアメリカン",
+      "image": "0226_gaura_native_american.png"
+    },
+    {
+      "id": "0227",
+      "character": "ガウラ",
+      "action": "ターザン",
+      "image": "0227_gaura_tarzan.png"
+    },
+    {
+      "id": "0228",
+      "character": "ガウラ",
+      "action": "サンバ",
+      "image": "0228_gaura_samba.png"
+    },
+    {
+      "id": "0229",
+      "character": "ガウラ",
+      "action": "中華",
+      "image": "0229_gaura_chinese.png"
     }
   ]
 }
