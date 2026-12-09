@@ -347,7 +347,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
                             hint: const Text('選択してください', style: TextStyle(fontSize: 20, color: Colors.grey)),
                             isExpanded: true,
                             icon: const Icon(Icons.arrow_drop_down, size: 36),
-                            style: const TextStyle(fontSize: 22, color: Colors.black87, fontWeight: FontWeight.bold),
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 22, color: Colors.black87, fontWeight: FontWeight.bold),
                             onChanged: (newValue) => setState(() => _selectedPickupLocation = newValue),
                             items: _pickupLocations
                                 .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
