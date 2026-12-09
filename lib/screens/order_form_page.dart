@@ -79,6 +79,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
     setState(() => _isSubmitting = true);
 
+    final pointBalance = await _storage.getPoints();
     final success = await _sheets.submitOrder(
       name: _nameController.text,
       address: _needsAddress ? _addressController.text : '',
@@ -87,6 +88,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
       itemPoints: widget.itemPoints,
       pickupLocation: _needsAddress ? '' : _selectedPickupLocation!,
       residence: _isOutOfCity ? '市外' : '市内',
+      pointBalance: pointBalance,
     );
 
     if (!mounted) return;
