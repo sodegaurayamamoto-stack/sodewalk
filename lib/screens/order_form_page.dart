@@ -28,38 +28,46 @@ class _OrderFormPageState extends State<OrderFormPage> {
   final _addressController = TextEditingController();
   final _phoneController = TextEditingController();
 
+  // 市外にお住まいの方
   bool _isOutOfCity = false;
+  // 市内の方：true = 自宅で受け取る / false = 公共施設で受け取る
+  bool _receiveAtHome = true;
   String? _selectedPickupLocation;
   bool _isSubmitting = false;
 
+  // 住所を入力する場合（市内在住で、自宅で受け取る）
+  bool get _needsAddress => !_isOutOfCity && _receiveAtHome;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _addressController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: const TextStyle(fontSize: 18)),
+        backgroundColor: Colors.redAccent,
+      ),
+    );
+  }
+
   Future<void> _submitOrder() async {
     if (_nameController.text.isEmpty || _phoneController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('すべての項目を入力してください', style: TextStyle(fontSize: 18)),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+      _showError('すべての項目を入力してください');
       return;
     }
 
-    if (_isOutOfCity && _selectedPickupLocation == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('受け取り場所を選択してください', style: TextStyle(fontSize: 18)),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-      return;
-    }
-
-    if (!_isOutOfCity && _addressController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('すべての項目を入力してください', style: TextStyle(fontSize: 18)),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+    if (_needsAddress) {
+      if (_addressController.text.isEmpty) {
+        _showError('すべての項目を入力してください');
+        return;
+      }
+    } else if (_selectedPickupLocation == null) {
+      _showError('受け取り場所を選択してください');
       return;
     }
 
@@ -73,11 +81,12 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
     final success = await _sheets.submitOrder(
       name: _nameController.text,
-      address: _isOutOfCity ? '' : _addressController.text,
+      address: _needsAddress ? _addressController.text : '',
       phone: _phoneController.text,
       itemName: widget.itemName,
       itemPoints: widget.itemPoints,
-      pickupLocation: _isOutOfCity ? _selectedPickupLocation! : '',
+      pickupLocation: _needsAddress ? '' : _selectedPickupLocation!,
+      residence: _isOutOfCity ? '市外' : '市内',
     );
 
     if (!mounted) return;
@@ -233,6 +242,13 @@ class _OrderFormPageState extends State<OrderFormPage> {
     );
   }
 
+  void _toggleOutOfCity() {
+    setState(() {
+      _isOutOfCity = !_isOutOfCity;
+      _selectedPickupLocation = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -266,21 +282,11 @@ class _OrderFormPageState extends State<OrderFormPage> {
                           Checkbox(
                             value: _isOutOfCity,
                             activeColor: Colors.orange,
-                            onChanged: (value) {
-                              setState(() {
-                                _isOutOfCity = value ?? false;
-                                _selectedPickupLocation = null;
-                              });
-                            },
+                            onChanged: (value) => _toggleOutOfCity(),
                           ),
                           Expanded(
                             child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _isOutOfCity = !_isOutOfCity;
-                                  _selectedPickupLocation = null;
-                                });
-                              },
+                              onTap: _toggleOutOfCity,
                               child: const Text(
                                 '市外にお住まいの方はこちら',
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -291,7 +297,36 @@ class _OrderFormPageState extends State<OrderFormPage> {
                       ),
                     ),
 
+                    // 市内の方だけ：自宅か公共施設かを選ぶ
                     if (!_isOutOfCity) ...[
+                      _buildInputFieldLabel('🎁 受け取り方法'),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildMethodButton(
+                              label: '自宅で\n受け取る',
+                              icon: Icons.home,
+                              selected: _receiveAtHome,
+                              onTap: () => setState(() {
+                                _receiveAtHome = true;
+                                _selectedPickupLocation = null;
+                              }),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildMethodButton(
+                              label: '公共施設で\n受け取る',
+                              icon: Icons.account_balance,
+                              selected: !_receiveAtHome,
+                              onTap: () => setState(() => _receiveAtHome = false),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+
+                    if (_needsAddress) ...[
                       _buildInputFieldLabel('📍 ご住所'),
                       _buildTextField(_addressController, '例：袖ケ浦市坂戸市場1-2-3', TextInputType.text),
                     ] else ...[
@@ -369,6 +404,44 @@ class _OrderFormPageState extends State<OrderFormPage> {
                     const SizedBox(height: 40),
                   ],
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMethodButton({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: selected ? Colors.orange.shade50 : Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? Colors.orange : Colors.grey.shade300,
+            width: selected ? 3 : 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 34, color: selected ? Colors.orange : Colors.grey),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                height: 1.3,
+                fontWeight: FontWeight.bold,
+                color: selected ? Colors.black87 : Colors.grey.shade600,
               ),
             ),
           ],

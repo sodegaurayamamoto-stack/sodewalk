@@ -36,6 +36,7 @@ class GoogleSheetsService {
     required String itemName,
     required int itemPoints,
     String pickupLocation = '',
+    String residence = '',
   }) async {
     try {
       // GASはPOSTに対して302リダイレクトを返す仕様のため、
@@ -47,6 +48,7 @@ class GoogleSheetsService {
         'itemName': itemName,
         'itemPoints': itemPoints.toString(),
         'pickupLocation': pickupLocation,
+        'residence': residence,
       });
 
       final response = await http.get(uri);
