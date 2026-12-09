@@ -63,4 +63,20 @@ class GoogleSheetsService {
       return false;
     }
   }
+
+  /// レシピ一覧のJSON文字列を取得する。失敗したらnull。
+  Future<String?> fetchRecipesJson() async {
+    try {
+      final uri = Uri.parse(_scriptUrl).replace(queryParameters: {
+        'action': 'getRecipes',
+      });
+      final response = await http.get(uri).timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        return utf8.decode(response.bodyBytes);
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
 }

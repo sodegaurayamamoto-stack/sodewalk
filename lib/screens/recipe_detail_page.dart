@@ -2,91 +2,12 @@ import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 
 /// レシピの詳細（材料・手順）を表示する画面。
-/// 人数を変更すると、材料の量が自動的に再計算される。
-class RecipeDetailPage extends StatefulWidget {
+class RecipeDetailPage extends StatelessWidget {
   final Recipe recipe;
   const RecipeDetailPage({super.key, required this.recipe});
 
   @override
-  State<RecipeDetailPage> createState() => _RecipeDetailPageState();
-}
-
-class _RecipeDetailPageState extends State<RecipeDetailPage> {
-  late int _servings;
-
-  static const int _minServings = 1;
-  static const int _maxServings = 20;
-
-  @override
-  void initState() {
-    super.initState();
-    _servings = widget.recipe.baseServings;
-  }
-
-  double _scaledAmount(double baseAmount) {
-    return baseAmount * _servings / widget.recipe.baseServings;
-  }
-
-  String _formatAmount(double amount) {
-    if (amount == amount.roundToDouble()) {
-      return amount.toInt().toString();
-    }
-    return amount.toStringAsFixed(1);
-  }
-
-  /// 英語の単位表記を、日本語でよく使われる表記に変換する
-  String _formatUnit(String? unit) {
-    switch (unit) {
-      case 'tbsp':
-        return '大さじ';
-      case 'tsp':
-        return '小さじ';
-      case 'cup':
-        return 'カップ';
-      case 'g':
-        return 'g';
-      case 'kg':
-        return 'kg';
-      case 'ml':
-        return 'ml';
-      case 'l':
-        return 'L';
-      case 'fl_oz':
-        return 'オンス';
-      case 'oz':
-        return 'オンス';
-      case 'lb':
-        return 'ポンド';
-      case 'pinch':
-        return 'つまみ';
-      default:
-        return '';
-    }
-  }
-
-  /// 「大さじ」「小さじ」「カップ」は数字の前に単位を置く（大さじ3）、
-  /// それ以外は数字の後に単位を置く（200g）日本語の慣習に合わせる
-  String _formatIngredientAmount(double amount, String? unit) {
-    final formattedAmount = _formatAmount(amount);
-    final formattedUnit = _formatUnit(unit);
-    if (unit == 'tbsp' || unit == 'tsp' || unit == 'cup') {
-      return '$formattedUnit$formattedAmount';
-    }
-    return '$formattedAmount$formattedUnit';
-  }
-
-  void _changeServings(int delta) {
-    setState(() {
-      final next = _servings + delta;
-      if (next >= _minServings && next <= _maxServings) {
-        _servings = next;
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final recipe = widget.recipe;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -107,27 +28,16 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          recipe.title,
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                          softWrap: false,
-                          maxLines: 1,
-                        ),
-                      ),
+                    Text(
+                      recipe.title,
+                      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, height: 1.3),
                     ),
                     const SizedBox(height: 12),
                     Text(recipe.description, style: TextStyle(fontSize: 16, color: Colors.grey.shade700, height: 1.5)),
                     const SizedBox(height: 24),
-                    _buildServingsControl(),
-                    const SizedBox(height: 24),
-                    const Text('材料', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    Text('材料（${recipe.servings}人分）', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
-                    ...recipe.ingredients.map((ingredient) => _buildIngredientRow(ingredient)),
+                    ...recipe.ingredients.map(_buildIngredientRow),
                     const SizedBox(height: 32),
                     const Text('作り方', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
@@ -164,66 +74,25 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     );
   }
 
-  Widget _buildServingsControl() {
-    final canDecrease = _servings > _minServings;
-    final canIncrease = _servings < _maxServings;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Text('人数', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          Row(
-            children: [
-              IconButton(
-                onPressed: canDecrease ? () => _changeServings(-1) : null,
-                icon: Icon(
-                  Icons.remove_circle_outline,
-                  color: canDecrease ? Colors.orange : Colors.grey.shade300,
-                  size: 28,
-                ),
-              ),
-              Text('$_servings人分', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              IconButton(
-                onPressed: canIncrease ? () => _changeServings(1) : null,
-                icon: Icon(
-                  Icons.add_circle_outline,
-                  color: canIncrease ? Colors.orange : Colors.grey.shade300,
-                  size: 28,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIngredientRow(RecipeIngredient ingredient) {
-    final scaled = _scaledAmount(ingredient.amount);
+  /// 「大根 1本」のような1行を、名前（左）と分量（右）に分けて表示する。
+  /// 最後のスペースより前を名前、後ろを分量とみなす。
+  Widget _buildIngredientRow(String line) {
+    final text = line.replaceAll('　', ' ').trim();
+    final index = text.lastIndexOf(' ');
+    final name = index > 0 ? text.substring(0, index) : text;
+    final amount = index > 0 ? text.substring(index + 1) : '';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
-              ingredient.name,
-              style: const TextStyle(fontSize: 16),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(name, style: const TextStyle(fontSize: 16, height: 1.4)),
           ),
-          const SizedBox(width: 12),
-          Text(
-            _formatIngredientAmount(scaled, ingredient.unit),
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
+          if (amount.isNotEmpty) ...[
+            const SizedBox(width: 12),
+            Text(amount, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.4)),
+          ],
         ],
       ),
     );
@@ -253,11 +122,9 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(step.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                Text(_resolveStepContent(step), style: const TextStyle(fontSize: 15, height: 1.5)),
+                Text(step.text, style: const TextStyle(fontSize: 16, height: 1.6)),
                 if (step.timerSeconds != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Icon(Icons.timer_outlined, size: 16, color: Colors.grey.shade600),
@@ -272,14 +139,5 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
         ],
       ),
     );
-  }
-
-  /// {0001}のような材料IDの埋め込みを、実際の材料名に置き換える
-  String _resolveStepContent(RecipeStep step) {
-    String content = step.content;
-    for (final ingredient in widget.recipe.ingredients) {
-      content = content.replaceAll('{${ingredient.id}}', ingredient.name);
-    }
-    return content;
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'dart:convert';
 import '../models/recipe.dart';
+import '../services/recipe_service.dart';
 import 'recipe_detail_page.dart';
 
 /// レシピを見る画面の入口。野菜を選ぶ一覧を表示する。
@@ -22,20 +21,22 @@ class _RecipeVegetableListPageState extends State<RecipeVegetableListPage> {
     _loadRecipes();
   }
 
+  /// まず端末に保存したレシピ（なければアプリ内蔵）をすぐ表示し、
+  /// そのあとGASから最新のレシピを取得して差し替える。
   Future<void> _loadRecipes() async {
-    try {
-      final jsonString = await rootBundle.loadString('assets/recipes.json');
-      final data = json.decode(jsonString);
-      final groups = (data['vegetables'] as List<dynamic>? ?? [])
-          .map((e) => VegetableRecipeGroup.fromJson(e as Map<String, dynamic>))
-          .toList();
-      setState(() {
-        _groups = groups;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() => _isLoading = false);
-    }
+    final service = RecipeService();
+    final local = await service.loadLocal();
+    if (!mounted) return;
+    setState(() {
+      _groups = local;
+      _isLoading = local.isEmpty;
+    });
+    final latest = await service.fetchLatest();
+    if (!mounted) return;
+    setState(() {
+      if (latest != null) _groups = latest;
+      _isLoading = false;
+    });
   }
 
   @override
@@ -54,8 +55,8 @@ class _RecipeVegetableListPageState extends State<RecipeVegetableListPage> {
                 label: const Text('戻る', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.blueGrey)),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.0),
               child: Text(
                 '野菜を選んでください',
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.black87),
@@ -177,7 +178,7 @@ class RecipeSelectionPage extends StatelessWidget {
                       title: Text(
                         recipe.title,
                         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Padding(

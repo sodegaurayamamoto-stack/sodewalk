@@ -1,45 +1,15 @@
-class RecipeIngredient {
-  final String id;
-  final String name;
-  final double amount;
-  final String? unit;
-
-  RecipeIngredient({
-    required this.id,
-    required this.name,
-    required this.amount,
-    this.unit,
-  });
-
-  factory RecipeIngredient.fromJson(Map<String, dynamic> json) {
-    return RecipeIngredient(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      amount: (json['amount'] ?? 0).toDouble(),
-      unit: json['unit'],
-    );
-  }
-}
-
+/// 手順1つ分。timerSecondsがあるときは、タイマーの目安時間を表示する。
 class RecipeStep {
-  final String id;
-  final String title;
-  final String content;
+  final String text;
   final int? timerSeconds;
 
-  RecipeStep({
-    required this.id,
-    required this.title,
-    required this.content,
-    this.timerSeconds,
-  });
+  RecipeStep({required this.text, this.timerSeconds});
 
   factory RecipeStep.fromJson(Map<String, dynamic> json) {
+    final timer = json['timer_seconds'];
     return RecipeStep(
-      id: json['id'] ?? '',
-      title: json['title'] ?? '',
-      content: json['content'] ?? '',
-      timerSeconds: json['timer_seconds'],
+      text: (json['text'] ?? '').toString(),
+      timerSeconds: timer is num ? timer.toInt() : null,
     );
   }
 }
@@ -48,33 +18,38 @@ class Recipe {
   final String id;
   final String title;
   final String description;
-  final int baseServings;
+  final int servings;
   final String? notes;
-  final List<RecipeIngredient> ingredients;
+  final List<String> ingredients;
   final List<RecipeStep> steps;
 
   Recipe({
     required this.id,
     required this.title,
     required this.description,
-    required this.baseServings,
+    required this.servings,
     this.notes,
     required this.ingredients,
     required this.steps,
   });
 
   factory Recipe.fromJson(Map<String, dynamic> json) {
+    final rawNotes = (json['notes'] ?? '').toString().trim();
+    final rawServings = json['servings'];
     return Recipe(
-      id: json['id'] ?? '',
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
-      baseServings: json['base_servings'] ?? 4,
-      notes: json['notes'],
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      description: (json['description'] ?? '').toString(),
+      servings: rawServings is num ? rawServings.toInt() : 4,
+      notes: rawNotes.isEmpty ? null : rawNotes,
       ingredients: (json['ingredients'] as List<dynamic>? ?? [])
-          .map((e) => RecipeIngredient.fromJson(e as Map<String, dynamic>))
+          .whereType<String>()
+          .where((e) => e.trim().isNotEmpty)
           .toList(),
       steps: (json['steps'] as List<dynamic>? ?? [])
-          .map((e) => RecipeStep.fromJson(e as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(RecipeStep.fromJson)
+          .where((s) => s.text.trim().isNotEmpty)
           .toList(),
     );
   }
@@ -93,10 +68,11 @@ class VegetableRecipeGroup {
 
   factory VegetableRecipeGroup.fromJson(Map<String, dynamic> json) {
     return VegetableRecipeGroup(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
       recipes: (json['recipes'] as List<dynamic>? ?? [])
-          .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(Recipe.fromJson)
           .toList(),
     );
   }
