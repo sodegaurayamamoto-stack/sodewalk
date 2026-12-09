@@ -123,6 +123,7 @@ class _ShowQrPageState extends State<ShowQrPage> {
 
   Future<void> _loadData() async {
     final data = await widget.backup.exportData();
+    if (!mounted) return;
     setState(() {
       _exportedData = data;
       _isLoading = false;
@@ -167,21 +168,26 @@ class _ShowQrPageState extends State<ShowQrPage> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text('読み取れない場合はこちらのコードを貼り付けてください', style: TextStyle(fontSize: 14, color: Colors.black54)),
-                  ),
-                  const SizedBox(height: 8),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(10),
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.amber.shade300, width: 1.5),
                     ),
-                    child: SelectableText(
-                      _exportedData ?? '',
-                      style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline, color: Colors.amber.shade800, size: 22),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'このQRコードには、あなたのポイントが入っています。他の人に見せたり、画面の写真を共有したりしないでください。',
+                            style: TextStyle(fontSize: 14, height: 1.4, color: Colors.amber.shade900, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -202,7 +208,6 @@ class ScanQrPage extends StatefulWidget {
 
 class _ScanQrPageState extends State<ScanQrPage> {
   bool _isProcessing = false;
-  final TextEditingController _manualController = TextEditingController();
 
   Future<void> _handleScanned(String rawValue) async {
     if (_isProcessing) return;
@@ -210,6 +215,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
 
     final confirmed = await _showOverwriteConfirmDialog();
     if (confirmed != true) {
+      if (!mounted) return;
       setState(() => _isProcessing = false);
       return;
     }
@@ -287,37 +293,13 @@ class _ScanQrPageState extends State<ScanQrPage> {
                   ),
           ),
           Container(
+            width: double.infinity,
             color: Colors.white,
             padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('読み取れない場合はコードを貼り付け', style: TextStyle(fontSize: 14, color: Colors.black54)),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _manualController,
-                  maxLines: 2,
-                  style: const TextStyle(fontSize: 14),
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: Colors.grey.shade100,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (_manualController.text.isNotEmpty) {
-                        _handleScanned(_manualController.text);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
-                    child: const Text('このコードで読み込む', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
+            child: const Text(
+              '渡す側の端末に表示されたQRコードを、カメラに写してください。',
+              style: TextStyle(fontSize: 16, height: 1.5, color: Colors.black54),
+              textAlign: TextAlign.center,
             ),
           ),
         ],
