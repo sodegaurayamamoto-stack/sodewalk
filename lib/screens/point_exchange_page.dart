@@ -184,7 +184,7 @@ class _PointExchangePageState extends State<PointExchangePage> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: isActive
+              onPressed: (isActive && !_isRefreshing)
                   ? () async {
                       final currentPoints = await _storage.getPoints();
                       if (!mounted) return;
