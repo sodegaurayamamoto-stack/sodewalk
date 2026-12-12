@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/vegetable.dart';
 import '../services/storage_service.dart';
 import '../services/google_sheets_service.dart';
@@ -12,11 +14,14 @@ class PointExchangePage extends StatefulWidget {
 }
 
 class _PointExchangePageState extends State<PointExchangePage> {
+  static const String _cacheKey = 'vegetables_cache_v1';
+
   final StorageService _storage = StorageService();
   final GoogleSheetsService _sheets = GoogleSheetsService();
 
   List<Vegetable> _vegetables = [];
   bool _isLoading = true;
+  bool _isRefreshing = false;
   bool _hasError = false;
 
   @override
@@ -25,18 +30,69 @@ class _PointExchangePageState extends State<PointExchangePage> {
     _loadVegetableData();
   }
 
+  /// 端末に保存した商品を読み込む（なければ空のリスト）。
+  Future<List<Vegetable>> _loadCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cacheKey);
+      if (raw == null || raw.isEmpty) return [];
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .map((e) => Vegetable.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// 取得した商品を端末に保存する。
+  Future<void> _saveCache(List<Vegetable> items) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = items
+          .map((v) => {
+                'id': v.id,
+                'name': v.name,
+                'points': v.points,
+                'active': v.active,
+                'provider': v.provider,
+              })
+          .toList();
+      await prefs.setString(_cacheKey, jsonEncode(list));
+    } catch (_) {
+      // 保存に失敗しても画面の表示には影響しない
+    }
+  }
+
+  /// まず端末に保存した商品をすぐ表示し、そのあとGASから最新を取得して差し替える。
   Future<void> _loadVegetableData() async {
+    final cached = await _loadCache();
+    if (!mounted) return;
     setState(() {
-      _isLoading = true;
+      _vegetables = cached;
+      _isLoading = cached.isEmpty;
+      _isRefreshing = true;
       _hasError = false;
     });
 
-    final items = await _sheets.fetchVegetables();
+    List<Vegetable> latest = [];
+    try {
+      latest = await _sheets.fetchVegetables();
+    } catch (_) {
+      latest = [];
+    }
+    if (!mounted) return;
+
+    if (latest.isNotEmpty) {
+      await _saveCache(latest);
+      if (!mounted) return;
+    }
 
     setState(() {
-      _vegetables = items;
-      _hasError = items.isEmpty;
+      if (latest.isNotEmpty) _vegetables = latest;
+      _hasError = _vegetables.isEmpty;
       _isLoading = false;
+      _isRefreshing = false;
     });
   }
 
@@ -56,6 +112,8 @@ class _PointExchangePageState extends State<PointExchangePage> {
                 label: const Text('戻る', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.blueGrey)),
               ),
             ),
+            if (_isRefreshing && !_isLoading)
+              const LinearProgressIndicator(minHeight: 3, color: Colors.orange),
             Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
