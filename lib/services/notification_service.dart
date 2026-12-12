@@ -20,7 +20,6 @@ class NotificationService {
     await androidPlugin?.requestNotificationsPermission();
 
     // 正確な時刻に通知するための権限をリクエスト（Android 12以降で必要）
-    await androidPlugin?.requestExactAlarmsPermission();
   }
 
   static Future<void> scheduleDailyNotification() async {

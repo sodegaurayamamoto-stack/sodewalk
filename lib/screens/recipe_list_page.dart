@@ -96,7 +96,7 @@ class _RecipeVegetableListPageState extends State<RecipeVegetableListPage> {
         },
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
           decoration: BoxDecoration(
             color: Colors.deepPurple.shade50,
             borderRadius: BorderRadius.circular(20),
@@ -104,16 +104,16 @@ class _RecipeVegetableListPageState extends State<RecipeVegetableListPage> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.eco, color: Colors.deepPurple, size: 56),
-              const SizedBox(width: 20),
+              const Icon(Icons.eco, color: Colors.deepPurple, size: 44),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       group.name,
-                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.black87),
-                      maxLines: 1,
+                      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.black87),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 6),
@@ -159,7 +159,7 @@ class RecipeSelectionPage extends StatelessWidget {
               child: Text(
                 '${group.name}のレシピ',
                 style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.black87),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
