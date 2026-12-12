@@ -15,10 +15,10 @@ class OrderFormPage extends StatefulWidget {
 class _OrderFormPageState extends State<OrderFormPage> {
   static const List<String> _pickupLocations = [
     '袖ケ浦市役所',
-    '長浦公民館',
-    '昭和公民館',
-    '根形公民館',
-    '平川公民館',
+    '長浦交流センター',
+    '昭和交流センター',
+    '根形交流センター',
+    '平川交流センター',
   ];
 
   final StorageService _storage = StorageService();
