@@ -3,8 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'device_service.dart';
 import 'storage_service.dart';
 
-/// アプリ内データ（ポイント・歩数履歴・ガウラ図鑑・ガウラコイン・保存した入力内容）を
+/// アプリ内データ（ポイント・ガウラ図鑑・ガウラコイン・保存した入力内容）を
 /// 8桁の引き継ぎコードで別端末へ移すためのバックアップ・復元処理。
+///
+/// 歩数の履歴は、ヘルスコネクトから読み取ったデータに由来するため、
+/// サーバーへ送らないよう、引き継ぎデータには含めない。
 class BackupService {
   final StorageService _storage = StorageService();
   final DeviceService _device = DeviceService();
@@ -13,30 +16,15 @@ class BackupService {
   static const String _gauraKey = 'collected_gaura';
   static const String _gauraCoinKey = 'gaura_coins';
 
-  /// 現在のデータを1つのJSON文字列にエンコードする。
+  /// 現在のデータを1つのJSON文字列にエンコードする（歩数の履歴は含めない）。
   Future<String> exportData() async {
     final prefs = await SharedPreferences.getInstance();
     final points = await _storage.getPoints();
-
-    // SharedPreferencesに保存されている「年-月」形式のキー
-    // （歩数データ）を全部探して集める。
-    final allKeys = prefs.getKeys();
-    final Map<String, String> monthlyStepsRaw = {};
-    for (final key in allKeys) {
-      if (_isMonthKey(key)) {
-        final value = prefs.getString(key);
-        if (value != null) {
-          monthlyStepsRaw[key] = value;
-        }
-      }
-    }
-
     final saved = await _device.loadSavedOrderInfo();
 
     final payload = <String, dynamic>{
-      'version': 3,
+      'version': 4,
       'points': points,
-      'monthlySteps': monthlyStepsRaw,
       'gaura': prefs.getStringList(_gauraKey) ?? <String>[],
       'gauraCoins': prefs.getInt(_gauraCoinKey) ?? 0,
       'savedOrder': saved?.toJson(),
@@ -45,29 +33,30 @@ class BackupService {
     return json.encode(payload);
   }
 
-  /// "2026-6" のような「年-月」キーかどうかを判定する。
-  bool _isMonthKey(String key) {
-    final parts = key.split('-');
-    if (parts.length != 2) return false;
-    return int.tryParse(parts[0]) != null && int.tryParse(parts[1]) != null;
-  }
-
-  /// 受け取ったデータをデコードし、ポイント・歩数データを上書き保存する。
+  /// 受け取ったデータをデコードし、ポイントなどを上書き保存する。
   /// ガウラ図鑑は、この端末にある分と足し合わせる（減らさない）。
   /// ガウラコインは、多いほうを採用する。
   /// 保存した入力内容は、データに含まれていれば上書きする。
+  /// 古い形式のデータに歩数の履歴が含まれていた場合は、それも取り込む。
   /// 成功した場合はtrue、フォーマットが不正な場合はfalseを返す。
   Future<bool> importData(String rawData) async {
     try {
       final decoded = json.decode(rawData) as Map<String, dynamic>;
       final points = decoded['points'] as int;
-      final monthlySteps = decoded['monthlySteps'] as Map<String, dynamic>;
 
       await _storage.setPoints(points);
 
       final prefs = await SharedPreferences.getInstance();
-      for (final entry in monthlySteps.entries) {
-        await prefs.setString(entry.key, entry.value as String);
+
+      // --- 歩数の履歴（古い形式のデータにだけ入っている） ---
+      final monthlySteps = decoded['monthlySteps'];
+      if (monthlySteps is Map<String, dynamic>) {
+        for (final entry in monthlySteps.entries) {
+          final value = entry.value;
+          if (value is String) {
+            await prefs.setString(entry.key, value);
+          }
+        }
       }
 
       // --- ガウラ図鑑 ---

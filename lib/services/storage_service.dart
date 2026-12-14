@@ -285,10 +285,6 @@ class StorageService {
     return false;
   }
 
-  Future<bool> hasGaura(String locationId) async {
-    final collected = await getCollectedGaura();
-    return collected.contains(locationId);
-  }
 }
 
 class StepRewardResult {
