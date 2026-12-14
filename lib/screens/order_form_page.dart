@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/device_service.dart';
 import '../services/storage_service.dart';
 import '../services/google_sheets_service.dart';
 
@@ -23,6 +24,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
   final StorageService _storage = StorageService();
   final GoogleSheetsService _sheets = GoogleSheetsService();
+  final DeviceService _device = DeviceService();
 
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
@@ -35,8 +37,55 @@ class _OrderFormPageState extends State<OrderFormPage> {
   String? _selectedPickupLocation;
   bool _isSubmitting = false;
 
+  // 「次回から入力を省略する」にチェックがあるか
+  bool _saveForNext = false;
+  // 端末に保存済みの入力内容があるか
+  bool _hasSaved = false;
+
   // 住所を入力する場合（市内在住で、自宅で受け取る）
   bool get _needsAddress => !_isOutOfCity && _receiveAtHome;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  /// 保存済みの入力内容があれば、フォームに自動で入れる。
+  Future<void> _loadSaved() async {
+    final saved = await _device.loadSavedOrderInfo();
+    if (!mounted || saved == null) return;
+    setState(() {
+      _nameController.text = saved.name;
+      _addressController.text = saved.address;
+      _phoneController.text = saved.phone;
+      _isOutOfCity = saved.isOutOfCity;
+      _receiveAtHome = saved.receiveAtHome;
+      _selectedPickupLocation =
+          _pickupLocations.contains(saved.pickupLocation) ? saved.pickupLocation : null;
+      _saveForNext = true;
+      _hasSaved = true;
+    });
+  }
+
+  /// 保存した入力内容を削除し、フォームも空にする。
+  Future<void> _deleteSaved() async {
+    await _device.clearSavedOrderInfo();
+    if (!mounted) return;
+    setState(() {
+      _nameController.clear();
+      _addressController.clear();
+      _phoneController.clear();
+      _isOutOfCity = false;
+      _receiveAtHome = true;
+      _selectedPickupLocation = null;
+      _saveForNext = false;
+      _hasSaved = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('保存した入力内容を削除しました', style: TextStyle(fontSize: 16))),
+    );
+  }
 
   @override
   void dispose() {
@@ -80,6 +129,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
     setState(() => _isSubmitting = true);
 
     final pointBalance = await _storage.getPoints();
+    final deviceId = await _device.getDeviceId();
     final success = await _sheets.submitOrder(
       name: _nameController.text,
       address: _needsAddress ? _addressController.text : '',
@@ -89,14 +139,33 @@ class _OrderFormPageState extends State<OrderFormPage> {
       pickupLocation: _needsAddress ? '' : _selectedPickupLocation!,
       residence: _isOutOfCity ? '市外' : '市内',
       pointBalance: pointBalance,
+      deviceId: deviceId,
     );
 
     if (!mounted) return;
 
     if (success) {
       await _storage.subtractPoints(widget.itemPoints);
+
+      // 次回から入力を省略する：チェックありなら保存、なしなら保存内容を削除
+      if (_saveForNext) {
+        await _device.saveOrderInfo(SavedOrderInfo(
+          name: _nameController.text,
+          address: _addressController.text,
+          phone: _phoneController.text,
+          receiveAtHome: _receiveAtHome,
+          isOutOfCity: _isOutOfCity,
+          pickupLocation: _selectedPickupLocation ?? '',
+        ));
+      } else {
+        await _device.clearSavedOrderInfo();
+      }
+
       if (!mounted) return;
       _showSuccessDialog();
+    } else if (GoogleSheetsService.lastOrderRevoked) {
+      setState(() => _isSubmitting = false);
+      _showRevokedDialog();
     } else {
       setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -110,6 +179,27 @@ class _OrderFormPageState extends State<OrderFormPage> {
         ),
       );
     }
+  }
+
+  void _showRevokedDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('この端末では交換できません', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        content: const Text(
+          'この端末のデータは、機種変更で新しい端末へ引き継ぎ済みです。\n新しい端末のそでウォークから、交換してください。',
+          style: TextStyle(fontSize: 16, height: 1.5),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
+            child: const Text('OK', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<bool> _showLocationConfirmDialog() async {
@@ -359,6 +449,45 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
                     _buildInputFieldLabel('📞 電話番号'),
                     _buildTextField(_phoneController, '例：09012345678', TextInputType.phone),
+
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: _saveForNext,
+                          activeColor: Colors.orange,
+                          onChanged: (value) => setState(() => _saveForNext = value ?? false),
+                        ),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setState(() => _saveForNext = !_saveForNext),
+                            child: const Text(
+                              '次回から入力を省略する',
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 12),
+                      child: Text(
+                        'チェックすると、この端末に入力内容を保存します（交換が完了したときに保存されます）。',
+                        style: TextStyle(fontSize: 13, height: 1.4, color: Colors.black54),
+                      ),
+                    ),
+                    if (_hasSaved)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: _deleteSaved,
+                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                          label: const Text(
+                            '保存した入力内容を削除する',
+                            style: TextStyle(fontSize: 16, color: Colors.redAccent, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
 
                     const SizedBox(height: 28),
                     Container(
